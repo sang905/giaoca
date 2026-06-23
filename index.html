@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>VIET HAN - Giấy Giao Ca Sản Xuất</title>
+
+  <!-- Thư viện xuất ảnh PNG -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="app-logo-box">
+        <img id="appLogo" alt="VIET HAN" />
+      </div>
+      <div>
+        <h1>Tạo giấy giao ca</h1>
+        <p>Nhập nội dung → ký tên → xuất ảnh gửi Zalo</p>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- FORM NHẬP -->
+      <section class="card form-card">
+        <div class="card-head">
+          <h2>Thông tin giao ca</h2>
+          <p>Điền nhanh trên điện thoại, mẫu A4 sẽ tự cập nhật.</p>
+        </div>
+
+        <div class="form-body">
+          <h3 class="section-title">Thông tin ca</h3>
+
+          <div class="input-grid">
+            <div class="field">
+              <label for="ngay">Ngày</label>
+              <input id="ngay" type="date" />
+            </div>
+
+            <div class="field">
+              <label for="nguoiGiao">Người giao</label>
+              <input id="nguoiGiao" value="Nguyễn Bá Sáng" />
+            </div>
+
+            <div class="field">
+              <label for="caGiao">Ca giao</label>
+              <select id="caGiao">
+                <option>Ca ngày</option>
+                <option>Ca đêm</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="caNhan">Ca nhận</label>
+              <select id="caNhan">
+                <option>Ca đêm</option>
+                <option>Ca ngày</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="nguoiNhan">Người nhận</label>
+              <input id="nguoiNhan" placeholder="Để trống nếu chưa có" />
+            </div>
+
+            <div class="field">
+              <label for="quanLy">Quản lý</label>
+              <input id="quanLy" placeholder="Để trống nếu chưa có" />
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>Kiểu chữ viết tay</strong>
+              <span>Bật để phần nội dung giống viết tay trên giấy.</span>
+            </div>
+
+            <label class="switch">
+              <input id="vietTay" type="checkbox" checked />
+              <span></span>
+            </label>
+          </div>
+
+          <h3 class="section-title">Nội dung từng máy</h3>
+
+          <div id="machineList"></div>
+
+          <div class="button-grid">
+            <button class="btn btn-light" onclick="addRow()">+ Thêm dòng</button>
+            <button class="btn btn-light" onclick="loadDefault()">Nạp mẫu chuẩn</button>
+          </div>
+
+          <h3 class="section-title">Chữ ký người giao</h3>
+
+          <canvas id="signatureCanvas"></canvas>
+
+          <div class="button-grid">
+            <button class="btn btn-light" onclick="clearSignature()">Xóa chữ ký</button>
+            <button class="btn btn-light" onclick="saveLocal()">Lưu tạm</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- XEM TRƯỚC -->
+      <section class="card preview-card">
+        <div class="card-head">
+          <h2>Mẫu giấy A4</h2>
+          <p>Xuất PNG rõ nét để gửi Zalo hoặc in/lưu PDF.</p>
+        </div>
+
+        <div class="preview-scroll" id="previewScroll">
+          <div class="paper-scale" id="paperScale">
+            <article id="paper">
+              <header class="paper-header">
+                <div class="brand-block">
+                  <img id="paperLogo" alt="VIET HAN" />
+
+                  <div class="brand-text">
+                    <div class="brand-name">VIET HAN</div>
+                    <div class="brand-slogan">AN TÂM - AN TOÀN - AN PHÁT</div>
+                  </div>
+                </div>
+
+                <div class="company-name">
+                  CÔNG TY CỔ PHẦN SẢN XUẤT<br />
+                  CÔNG NGHỆ CAO VIỆT HÀN
+                </div>
+              </header>
+
+              <section class="paper-title">
+                <h1>GIẤY GIAO CA SẢN XUẤT</h1>
+                <h2>PHÂN XƯỞNG BỌC / BỆN</h2>
+              </section>
+
+              <table class="info-table">
+                <tr>
+                  <td>
+                    <span class="print-label">Ngày:</span>
+                    <span class="hand-blue" id="pNgay"></span>
+                  </td>
+                  <td>
+                    <span class="print-label">Ca giao:</span>
+                    <span class="hand-blue" id="pCaGiao"></span>
+                  </td>
+                  <td>
+                    <span class="print-label">Ca nhận:</span>
+                    <span class="hand-blue" id="pCaNhan"></span>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <span class="print-label">Người giao:</span>
+                    <span class="hand-blue" id="pNguoiGiao"></span>
+                  </td>
+                  <td>
+                    <span class="print-label">Người nhận:</span>
+                    <span class="hand-blue" id="pNguoiNhan"></span>
+                    <span class="dots" id="dotsNguoiNhan">.........................</span>
+                  </td>
+                  <td>
+                    <span class="print-label">Quản lý:</span>
+                    <span class="hand-blue" id="pQuanLy"></span>
+                    <span class="dots" id="dotsQuanLy">.........................</span>
+                  </td>
+                </tr>
+              </table>
+
+              <table class="main-table">
+                <thead>
+                  <tr>
+                    <th class="stt-col">STT</th>
+                    <th class="machine-col">MÁY</th>
+                    <th>NỘI DUNG</th>
+                  </tr>
+                </thead>
+                <tbody id="previewRows"></tbody>
+              </table>
+
+              <table class="sign-table">
+                <thead>
+                  <tr>
+                    <th>NGƯỜI GIAO CA</th>
+                    <th>NGƯỜI NHẬN CA</th>
+                    <th>QUẢN LÝ XÁC NHẬN</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr>
+                    <td>
+                      <img id="signatureImage" class="signature-image" alt="" />
+                      <div class="signature-name" id="pTenKy"></div>
+                      <div class="sign-note">Ký, ghi rõ họ tên</div>
+                    </td>
+
+                    <td>
+                      <div class="sign-note">Ký, ghi rõ họ tên</div>
+                    </td>
+
+                    <td>
+                      <div class="sign-note">Ký, ghi rõ họ tên</div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-actions">
+    <button class="btn btn-light" onclick="scrollToForm()">Sửa</button>
+    <button class="btn btn-primary" onclick="exportPNG()">Xuất ảnh</button>
+    <button class="btn btn-dark" onclick="window.print()">In/PDF</button>
+  </nav>
+
+  <div class="toast" id="toast">Đã lưu</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
